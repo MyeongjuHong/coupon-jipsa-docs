@@ -22,21 +22,27 @@
 
 ## 🏗️ 아키텍처 방향
 
-### 기술 스택 (확정)
+### 기술 스택 (v1.0)
 
-- **프론트엔드**: Next.js + React + TypeScript
-- **백엔드**: NestJS + Node.js
-- **데이터베이스**: PostgreSQL (Supabase)
-- **인증**: 카카오 OAuth
-- **알림**: SendGrid (이메일)
-- **모니터링**: Sentry
-- **배포**: Vercel (프론트) / Render (백엔드)
+> 선정 원칙과 근거는 [architecture.md](./architecture.md) 0장 참고
+
+- **프론트엔드**: Next.js + React + TypeScript (Cloudflare Workers 배포)
+- **백엔드**: NestJS + TypeScript (API·Worker 프로세스 분리)
+- **데이터베이스**: PostgreSQL (Supabase) + Prisma
+- **캐시·세션**: Redis
+- **스토리지**: AWS S3
+- **인프라**: AWS EC2 + Docker Compose + Nginx
+- **CI/CD**: GitHub Actions
+- **인증**: 카카오 OAuth + JWT (Refresh Token 로테이션)
+- **모니터링**: Sentry, CloudWatch
+- **검토 중**: 비동기 작업 큐 (DEC-14), 메일 발송 서비스 (DEC-15)
 
 ### 아키텍처 패턴
 
 - **레이어드 아키텍처**: 프레젠테이션 → 비즈니스 로직 → 데이터 접근
+- **모듈러 모놀리스**: 하나의 코드베이스를 도메인 모듈(인증, 스페이스, 쿠폰, 알림)로 분리하고, API와 Worker 두 프로세스로 실행
 - **REST API**: 클라이언트-서버 통신
-- **마이크로서비스**: v0.2 이후 검토
+- **마이크로서비스**: 채택하지 않음. 특정 모듈의 독립 배포가 필요해질 때 재검토
 
 ---
 
@@ -46,16 +52,17 @@
 
 ### 주요 보안 고려사항
 
-- 카카오 OAuth로 인증
-- 기프티콘 코드는 AES-256 암호화
+- 카카오 OAuth로 인증, Refresh Token은 Redis에서 로테이션·폐기
+- 기프티콘 코드는 AES-256-GCM 암호화, 중복 체크는 HMAC 블라인드 인덱스
 - 스페이스별 멤버 기반 권한 제어
-- HTTPS/TLS 암호화 전송
+- 전 구간 TLS, 장기 액세스 키 없는 AWS 접근 (IAM 역할, OIDC)
 
 ---
 
 ## ✅ 체크리스트
 
-- [ ] 시스템 아키텍처 완성
+- [x] 시스템 아키텍처 v1.0 개정
+- [ ] 미결정 사항 결정 (DEC-14 큐, DEC-15 메일, DEC-16 알림 단위)
 - [ ] DB ERD 작성
 - [ ] API 명세 확정
 - [ ] UI/UX 디자인 완성
