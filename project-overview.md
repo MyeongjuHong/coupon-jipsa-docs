@@ -12,7 +12,7 @@
 | 한 줄 요약     | 소규모 그룹이 기프티콘을 등록/공유하여 만료일을 놓치지 않게 돕는 앱                                                                                                                                                                                                                                                                              |
 | 기간           | 2026.07.20 기획 시작 → 2026.11 v1.0 설계 개정 → 마일스톤 기반 진행 (릴리즈 계획 참고) |
 | 팀 구성 / 역할 | 1인 개발 (기획·설계·개발·배포·운영), AI 협업 ([AI 활용 기록](./ai-collaboration.md)) |
-| 사용 기술 스택 | **Frontend:** TypeScript, Next.js, React, TanStack Query, Zustand, Zod, Tailwind CSS <br> **Backend:** NestJS, Prisma, Pino <br> **Data:** PostgreSQL (Supabase), Redis <br> **Infra:** AWS (EC2, S3, SSM, CloudWatch), Docker Compose, Nginx, Cloudflare (Workers, DNS) <br> **CI/CD:** GitHub Actions, GHCR <br> **Testing:** Jest, Supertest, Vitest, Playwright <br> **Monitoring:** Sentry, CloudWatch <br> **Auth:** Kakao OAuth + JWT <br> **검토 중:** 비동기 작업 큐, 메일 발송 서비스 |
+| 사용 기술 스택 | **Frontend:** TypeScript, Next.js, React, TanStack Query, Zustand, Zod, Tailwind CSS <br> **Backend:** NestJS, Prisma, Pino <br> **Data:** PostgreSQL (Supabase), Redis <br> **Infra:** AWS (EC2, S3, SSM, CloudWatch), Docker Compose, Nginx, Cloudflare (Workers, DNS) <br> **CI/CD:** GitHub Actions, GHCR <br> **Testing:** Jest, Supertest, Vitest, Playwright <br> **Monitoring:** Sentry, CloudWatch <br> **Auth:** Kakao OAuth + JWT <br> **Notification:** Resend (이메일), cron + PostgreSQL 상태 테이블 (발송 작업) |
 | 저장소 링크    | Private                                                                                                                                                                                                                                                                                                                                          |
 | 배포 링크      | 배포 후 추가                                                                                                                                                                                                                                                                                                                                     |
 
@@ -60,7 +60,7 @@
 
 | 버전 | 대상 플랫폼 | 목표일 | 주요 내용 |
 | ---- | ----------- | ------ | --------- |
-| M0   | -           | TBD    | 설계 확정: 아키텍처, NFR, DB 스키마, API 명세, 미결정 사항(DEC-14~16) 결정 |
+| M0   | -           | TBD    | 설계 확정: 아키텍처, NFR, DB 스키마, API 명세, 미결정 사항(이메일 없는 사용자 처리, 쿠폰-스페이스 관계) 결정 |
 | M1   | -           | TBD    | 개발 환경·인프라: Docker Compose 로컬 환경, CI 파이프라인, AWS 계정·보안 기본 설정 |
 | M2   | 웹          | TBD    | 인증·스페이스: 카카오 로그인, 토큰 로테이션, 스페이스 생성·초대 |
 | M3   | 웹          | TBD    | 쿠폰: 등록(S3 이미지), 만료순 목록, 사용완료(동시성 처리) |
@@ -96,7 +96,7 @@
 | 리스크                    | 발생 가능성(상/중/하) | 영향도(상/중/하) | 대응 계획                                             | 관련 단계                            |
 | ------------------------- | --------------------- | ---------------- | ----------------------------------------------------- | ------------------------------------ |
 | 카카오 API 장애/정책 변경 | 하                    | 상               | 별도 대응 없이 모니터링                               | -                                    |
-| 이메일 발송 실패          | 상                    | 중               | 큐 작업 지수 백오프 재시도, 최종 실패 시 DLQ 보관 및 알림, 중복 발송은 DB 유니크 제약으로 방지 | 개발/운영 |
+| 이메일 발송 실패          | 상                    | 중               | 지수 백오프 재시도(최대 3회), 최종 실패 시 `FAILED` 상태 보관 및 알림, 중복 발송은 DB 유니크 제약으로 방지 | 개발/운영 |
 | 외부 서비스 정책 변경 (무료 플랜 종료 등) | 중 | 중 | 메일·스토리지를 인터페이스로 추상화해 교체 가능하게 설계 (SendGrid 무료 플랜 종료 사례) | 설계 |
 | AWS 요금 초과 (설정 실수, 키 유출) | 중 | 상 | AWS Budgets 알림, 장기 액세스 키 미발급(IAM 역할·OIDC), 루트 MFA | 배포/운영 |
 | 서버 단일 장애점 (EC2 1대) | 중 | 상 | 업타임 모니터, Docker 재시작 정책, 1시간 내 재배포 런북 | 배포/운영 |
@@ -125,8 +125,8 @@
 | DEC-11 | Docker Compose 기반 배포 + GitHub Actions CI/CD | 로컬·CI·운영 환경 일치, 커밋 단위 롤백, 품질 게이트, 정기 백업 자동화 | 설계/배포 |
 | DEC-12 | ORM은 Prisma 유지, TypeORM은 학습 과제로 이월 | 타입 안정성과 마이그레이션 이력 관리 우선 | 설계 |
 | DEC-13 | Argon2 제거, 데이터별 암호화·해시 방식 분리 | 비밀번호가 없는 서비스. 쿠폰 코드는 AES-256-GCM(복호화 필요), 토큰은 SHA-256(랜덤값이라 느린 해시 불필요) | 설계 |
-| DEC-14 | 비동기 작업 큐 선정 (🔍 검토 중) | 후보: BullMQ, pg-boss, SQS + EventBridge, 큐 없음 | 설계 |
-| DEC-15 | 메일 발송 서비스 선정 (🔍 검토 중) | SendGrid 무료 플랜 종료(2025-05)로 재선정 필요. 후보: Resend, AWS SES 등 | 설계 |
+| DEC-14 | 알림 발송 작업은 전용 큐 없이 cron + PostgreSQL 상태 테이블로 직접 구현 (`FOR UPDATE SKIP LOCKED`, 지수 백오프) | 다이제스트로 발송량이 하루 50통 수준이라 BullMQ 등의 이점(속도 제한, UI)이 작음. 의존성을 줄이고 잠금·트랜잭션을 직접 학습. 작업 종류가 늘거나 재시도 코드가 복잡해지면 BullMQ로 이전 | 설계 |
+| DEC-15 | 메일 발송은 Resend (`MailService` 인터페이스로 추상화) | SendGrid 무료 플랜 종료(2025-05)로 재선정. 발송량이 무료 한도 내이고 설정이 간단해 Redis·Docker·GitHub Actions 학습에 집중 가능. SES는 가장 저렴하고 실무 빈도가 높지만 샌드박스 해제 거절 리스크가 있어, 하루 80통 초과 시 재검토 | 설계 |
 | DEC-16 | 만료 알림은 사용자별 하루 1통 다이제스트로 매일 08:00(KST)에 발송 | 만료 기준이 시각이 아니라 날짜라 하루 단위로 묶어도 정보 손실이 없음. 개별 발송(5명 스페이스 기준 월 약 200통) 대비 메일 수와 피로도 감소. UC-004 반영 | 기획 |
 | DEC-17 | 사용완료 처리는 스페이스 멤버 전체가 가능 (v0.1 초기 DEC-5를 번호 정리 과정에서 복원) | 일정과 우선순위를 고려해 권한 분리 없이 시작. 불만이 생기면 가족형·일반형 스페이스 권한 분리 검토 | 기획 |
 

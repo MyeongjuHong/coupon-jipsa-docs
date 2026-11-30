@@ -81,7 +81,7 @@
   - 그룹 내 기본적인 신뢰도 존재 (승인 시스템으로 보안 보완)
 - 외부 의존성(API, 라이브러리 등):
   - 카카오 OAuth API (인증)
-  - 이메일 발송 서비스 (선정 중, DEC-15)
+  - 이메일 발송 서비스: Resend (DEC-15)
   - 프론트 호스팅·DNS: Cloudflare
   - 서버·스토리지: AWS (EC2, S3, SSM Parameter Store)
   - DB: Supabase (PostgreSQL)
