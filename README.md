@@ -17,9 +17,11 @@
 - [시스템 아키텍처](./02-design/architecture.md)
 - [데이터베이스 설계](./02-design/database-schema.md)
 - [API 명세](./02-design/api-design.md)
-- [화면 정의](./02-design/wireframes.md)
+- [화면 정의](./02-design/ui-design.md)
 
-### 03. 개발 (작성 예정)
+### 03. 개발
+
+- [설계 인수인계 노트](./03-development/design-handoff.md)
 
 - 기술 스택 버전 목록 (`03-development/tech-stack.md`)
 - 개발 환경 설정 (`03-development/setup-guide.md`)
