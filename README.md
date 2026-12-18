@@ -15,6 +15,7 @@
 ### 02. 설계
 
 - [시스템 아키텍처](./02-design/architecture.md)
+- [기능 정책서](./02-design/feature-policies.md)
 - [데이터베이스 설계](./02-design/database-schema.md)
 - [API 명세](./02-design/api-design.md)
 - [화면 정의](./02-design/ui-design.md)

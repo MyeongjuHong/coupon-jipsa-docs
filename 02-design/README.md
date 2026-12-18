@@ -14,6 +14,7 @@
 | 문서            | 파일명                                     | 설명                                  |
 | --------------- | ------------------------------------------ | ------------------------------------- |
 | 시스템 아키텍처 | [architecture.md](./architecture.md)       | 전체 시스템 구조 및 기술 스택         |
+| 기능 정책서     | [feature-policies.md](./feature-policies.md) | 탈퇴·권한·삭제 등 기능 정책과 선택 이유 |
 | DB 설계         | [database-schema.md](./database-schema.md) | ERD, 테이블 정의, 인덱스              |
 | API 명세        | [api-design.md](./api-design.md)           | REST API 엔드포인트 및 요청/응답 스펙 |
 | UI 설계         | [ui-design.md](./ui-design.md)             | 화면정의서, 와이어프레임, 컴포넌트    |
@@ -67,7 +68,7 @@
 - [x] 쿠폰 중복 차단·공유 권한(DEC-7), 바코드·QR 인식 v1.0 포함(DEC-19) 결정
 - [x] 쿠폰번호 정규화 규칙 확정 (아키텍처 2.8.2, QR은 B안)
 - [x] v1.0 설계 최종 정합성 검토
-- [ ] 스키마 전 기능 정책 결정 (설계 인수인계 노트 3장)
+- [ ] 스키마 전 기능 정책 13개 결정 ([기능 정책서](./feature-policies.md), 1/13 완료)
 - [ ] DB 스키마 설계 (`database-schema.md`)
 - [ ] DB ERD 작성
 - [ ] API 명세 확정
